@@ -200,12 +200,19 @@ describe('rclnodejs CLI', function () {
     assert.match(launchFile, /'src'/);
 
     const cmake = fs.readFileSync(path.join(pkgDir, 'CMakeLists.txt'), 'utf8');
+    const guardIndex = cmake.indexOf(
+      'if(NOT IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/node_modules")'
+    );
     const installFilesIndex = cmake.indexOf('install(FILES');
     const amentIndex = cmake.indexOf('ament_package()');
-    assert.ok(installFilesIndex >= 0 && amentIndex > installFilesIndex);
+    assert.ok(
+      guardIndex >= 0 &&
+        installFilesIndex > guardIndex &&
+        amentIndex > installFilesIndex
+    );
     assert.match(
       cmake,
-      /install\(DIRECTORY\s+src\s+DESTINATION share\/\$\{PROJECT_NAME\}\/\s*\)/
+      /install\(DIRECTORY\s+src\s+node_modules\s+DESTINATION share\/\$\{PROJECT_NAME\}\/\s*\)/
     );
     assert.doesNotMatch(cmake, /DESTINATION share\/\$\{PROJECT_NAME\}\/dist/);
   });
@@ -267,11 +274,22 @@ describe('rclnodejs CLI', function () {
     assert.equal(tsconfig.compilerOptions.outDir, './dist');
 
     const cmake = fs.readFileSync(path.join(pkgDir, 'CMakeLists.txt'), 'utf8');
+    const guardIndex = cmake.indexOf(
+      'if(NOT IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/node_modules")'
+    );
     const tsBuildIndex = cmake.indexOf(
       'add_custom_target(${PROJECT_NAME}_ts_build ALL'
     );
     const installFilesIndex = cmake.indexOf('install(FILES');
-    assert.ok(tsBuildIndex >= 0 && installFilesIndex > tsBuildIndex);
+    assert.ok(
+      guardIndex >= 0 &&
+        tsBuildIndex > guardIndex &&
+        installFilesIndex > tsBuildIndex
+    );
+    assert.match(
+      cmake,
+      /install\(DIRECTORY\s+dist\s+node_modules\s+DESTINATION share\/\$\{PROJECT_NAME\}\/\s*\)/
+    );
     assert.doesNotMatch(cmake, /DESTINATION share\/\$\{PROJECT_NAME\}\/dist/);
   });
 
